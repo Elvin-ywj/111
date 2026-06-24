@@ -1,0 +1,29 @@
+name: Package ARM64 Dependencies
+
+on:
+  workflow_dispatch: # 允许手动触发
+
+jobs:
+  download-and-package:
+    runs-on: ubuntu-20.04 # 严格匹配银河麒麟V10的底层
+
+    steps:
+      - name: Add ARM64 architecture
+        run: |
+          sudo dpkg --add-architecture arm64
+          sudo apt-get update
+
+      - name: Download packages
+        run: |
+          # 创建存放目录
+          mkdir -p ./offline_packages
+          # 仅下载 Parcellite 及其所有 ARM64 依赖
+          sudo apt-get install -y --download-only parcellite:arm64
+          # 将缓存中的 deb 包全复制出来
+          cp /var/cache/apt/archives/*.deb ./offline_packages/
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcellite-arm64-offline-bundle
+          path: ./offline_packages/
